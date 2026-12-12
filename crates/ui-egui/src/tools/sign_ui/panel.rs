@@ -252,11 +252,15 @@ fn line_row<'a>(s: &SignatureInfo, child: &'a Child, action: &'a RefCell<Option<
                 }
             })
         }
-        Child::Button(label, request) => row(Label::Empty).accessible_name(label.as_str()).trailing_field(Button::new(label.clone()), move |out| {
-            if out.clicked() {
-                *action.borrow_mut() = Some(request.clone());
-            }
-        }),
+        Child::Button(label, request) => {
+            // The name starts with the button's label but is not the label itself, so the row and the button inside it are not two exact matches.
+            let name = crate::i18n::fmt(tl!("{action} (signature action)"), &[("action", label.as_str())]);
+            row(Label::Empty).accessible_name(name).trailing_field(Button::new(label.clone()), move |out| {
+                if out.clicked() {
+                    *action.borrow_mut() = Some(request.clone());
+                }
+            })
+        }
     }
 }
 
